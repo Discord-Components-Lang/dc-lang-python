@@ -29,7 +29,7 @@ jobs:
           python -m pip install maturin==1.17.3
           maturin build --locked --release --target universal2-apple-darwin --manifest-path dc-lang-python/Cargo.toml --out dist
           unzip -p dist/*.whl 'dc_lang/_native*.so' > native.so
-          lipo -verify_arch x86_64 arm64 native.so
+          lipo native.so -verify_arch x86_64 arm64
       - if: runner.os != 'macOS'
         uses: PyO3/maturin-action@v1
         with:
