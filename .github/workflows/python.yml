@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15, macos-15-intel]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: PyO3/maturin-action@v1
+      - if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          python -m pip install maturin==1.17.3
+          maturin build --locked --release --target universal2-apple-darwin --manifest-path dc-lang-python/Cargo.toml --out dist
+          unzip -p dist/*.whl 'dc_lang/_native*.so' > native.so
+          lipo -verify_arch x86_64 arm64 native.so
+      - if: runner.os != 'macOS'
+        uses: PyO3/maturin-action@v1
         with:
           command: build
           args: --release --locked --manifest-path dc-lang-python/Cargo.toml --out dist
