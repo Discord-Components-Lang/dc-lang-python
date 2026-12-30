@@ -60,3 +60,17 @@ def test_import_payload(tmp_path):
     bad.write_text('{"components":[{"type":99}]}')
     with pytest.raises(ValueError, match=r"components\[0\].type"):
         dc_lang.import_file(bad)
+
+
+def test_editor_button():
+    import json
+    button = dict(type=2, style=2, label="", action_set_id="99",
+                  emoji=dict(id="123", name="go", animated=False))
+    raw = dict(flags=32768, components=[dict(type=1, components=[button])],
+               actions={"99": {"actions": []}}, variables="expr", embeds=[], content="", tts=False)
+    dc_source = dc.import_json(json.dumps(raw))
+    result = dc.compile(dc_source).render("Imported")["components"][0]["components"][0]
+    assert result["custom_id"] == "99" and "label" not in result
+    raw["actions"]["99"]["actions"].append({"type": 1})
+    with pytest.raises(ValueError, match=r"actions\.99\.actions"):
+        dc.import_json(json.dumps(raw))
