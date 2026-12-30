@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Discord-Components-Lang/dc-lang-rust
-          ref: ffdecbe945ee257411e392031e6be478aa8cc6b3
+          ref: b21e417bce25233afa6e3f33faddfb73489471fc
           path: dc-lang-rust
           persist-credentials: false
       - uses: actions/setup-python@v5

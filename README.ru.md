@@ -70,3 +70,7 @@ maturin build --release --locked --sdist
 python -m pip install target/wheels/*.whl
 python -m pytest tests
 ```
+
+## Импорт JSON
+
+`dc_lang.import_json(raw)` и `dc_lang.import_file("payload.json")` локально возвращают текст .dc. Для рендера используйте `dc_lang.compile(source).render("Imported")`. Поддерживаются сообщения Components V2 и формы в UTF-8 до 1 МиБ. Числовые ID компонентов назначаются заново. При ошибке JSON, неподдерживаемом поле или потере данных возникает ValueError.

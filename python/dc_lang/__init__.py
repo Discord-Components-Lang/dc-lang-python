@@ -5,10 +5,10 @@ from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
-from ._native import Compiled
+from ._native import Compiled, import_json, import_file
 
 __all__ = ["CompileError", "RenderError", "Program", "TemplateFile", "compile",
-           "render", "render_async", "clear_cache"]
+           "render", "render_async", "clear_cache", "import_json", "import_file"]
 
 
 class CompileError(ValueError):

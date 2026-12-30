@@ -27,7 +27,19 @@ impl Compiled {
     }
 }
 
+#[pyfunction]
+fn import_json(py: Python<'_>, raw: String) -> PyResult<String> {
+    py.detach(|| dc_lang_core::import_json(&raw).map_err(|e| PyValueError::new_err(e.to_string())))
+}
+
+#[pyfunction]
+fn import_file(py: Python<'_>, path: std::path::PathBuf) -> PyResult<String> {
+    py.detach(|| dc_lang_core::import_file(path).map_err(|e| PyValueError::new_err(e.to_string())))
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(import_json, m)?)?;
+    m.add_function(wrap_pyfunction!(import_file, m)?)?;
     m.add_class::<Compiled>()
 }

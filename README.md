@@ -70,3 +70,14 @@ maturin build --release --locked --sdist
 python -m pip install target/wheels/*.whl
 python -m pytest tests
 ```
+
+## Import Discord JSON
+
+```python
+import dc_lang as dc
+source = dc.import_json('{"flags":32768,"components":[{"type":10,"content":"Hi"}]}')
+payload = dc.compile(source).render("Imported")
+# Or read UTF-8 directly with dc.import_file("payload.json")
+```
+
+Local only. Messages and modals become literal templates. Generated component IDs are renumbered. Unsupported fields, invalid JSON and lossy conversions raise ValueError. [Limits and normalization](https://github.com/Discord-Components-Lang/dc-lang-rust#import-discord-json-locally) apply.
