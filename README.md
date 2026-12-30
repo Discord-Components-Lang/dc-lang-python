@@ -1,0 +1,72 @@
+**English** · [Русский](README.ru.md)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+    <img alt="DC Lang" width="360" src=".github/logo-light.svg">
+  </picture>
+</p>
+
+# DC Lang · Python
+
+Compile UTF-8 templates with the Rust core. CPython 3.10+ with the GIL. No Discord SDK required for rendering. Install a release wheel or, once available on PyPI, use the second command.
+
+[GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
+
+```sh
+python -m pip install ./dc_lang-0.1.0-*.whl
+python -m pip install dc-lang==0.1.0
+```
+
+```python
+import dc_lang as dc
+
+source = 'message Hi(name: String) { text("Hello, $name!") }'
+print(dc.render(source, "Hi", name="Ada"))
+program = dc.compile(source)
+assert program.render("Hi", {"name": "李"}) == program.render("Hi", ["李"])
+assert program.render("Hi", "Ada")["flags"] == 32768
+```
+
+Pass JSON-compatible values. A single dict supplies named inputs, a single list or tuple supplies positional inputs. Wrap a single struct or list in a named argument or an outer list. Do not mix styles. CompileError.diagnostic includes code, message and zero-based start/end (UTF-8 byte, line, UTF-16 character and Unicode column). RenderError reports missing arguments and type errors.
+
+compile caches 128 sources. clear_cache() releases cache references. TemplateFile reads the file on each render and recompiles changed content. A bad edit raises CompileError and leaves file.last_good available. Use render_async on the module, program or file to move I/O and rendering to a worker thread.
+
+## Discord
+
+Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.1.0'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
+
+| Adapter | Extra | SDK | Transport |
+|---|---|---|---|
+| [discord.py](https://discordpy.readthedocs.io/en/stable/interactions/api.html) | discordpy | 2.7.1 | LayoutView |
+| [py-cord](https://docs.pycord.dev/en/master/_modules/discord/ui/view.html) | pycord | 2.8.1 | DesignerView |
+| [disnake](https://docs.disnake.dev/en/stable/api/messages.html) | disnake | 2.12.2 | UIComponent |
+| [nextcord](https://docs.nextcord.dev/en/stable/whats_new.html) | nextcord | 3.2.0 | View + flags / components |
+| [hikari](https://docs.hikari-py.dev/en/stable/reference/hikari/interactions/base_interactions/) | hikari | 2.7.0 | ComponentBuilder |
+
+```python
+from dc_lang import TemplateFile
+from dc_lang.discord import Adapter
+
+transport = Adapter("discord.py")
+welcome = TemplateFile("templates/Welcome.dc")
+
+async def greet(interaction):
+    payload = await welcome.render_async("Welcome", name="Ada")
+    await transport.respond(interaction, payload, ephemeral=True)
+```
+
+All rows support send(channel, payload), reply(message, payload), respond(interaction, payload), followup(interaction, payload) and modal(interaction, payload). Only respond and followup accept ephemeral=True. Use a modal as the initial response instead of respond. Pass native SDK objects. These adapters serialize layouts only. Handle custom IDs and modal submissions in your event listeners. No attachment upload or callback registration. SDK exceptions propagate. Offline tests cover signatures and component serialization, not live Discord delivery.
+
+[Examples](https://github.com/Discord-Components-Lang/dc-lang-examples) · [Apache 2.0](LICENSE)
+
+## Build
+
+Clone dc-lang-rust v0.1.0 next to this checkout. The sdist already bundles the core. Both source builds need Rust 2024 with let chains.
+
+```sh
+python -m pip install maturin pytest
+maturin build --release --locked --sdist
+python -m pip install target/wheels/*.whl
+python -m pytest tests
+```

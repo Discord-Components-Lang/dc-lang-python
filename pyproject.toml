@@ -1,0 +1,26 @@
+[build-system]
+requires = ["maturin>=1.12,<2"]
+build-backend = "maturin"
+
+[project]
+name = "dc-lang"
+dynamic = ["version"]
+requires-python = ">=3.10"
+description = "Render Discord Components V2 messages and modals from DC Lang templates"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/Discord-Components-Lang/dc-lang-python"
+
+[tool.maturin]
+python-source = "python"
+module-name = "dc_lang._native"
+
+[project.optional-dependencies]
+discordpy = ["discord.py~=2.7.1"]
+pycord = ["py-cord~=2.8.1"]
+disnake = ["disnake~=2.12.2"]
+nextcord = ["nextcord~=3.2.0"]
+hikari = ["hikari~=2.7.0"]
