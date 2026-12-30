@@ -14,8 +14,8 @@
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
 
 ```sh
-python -m pip install ./dc_lang-0.1.2-*.whl
-python -m pip install dc-lang==0.1.2
+python -m pip install ./dc_lang-0.1.3-*.whl
+python -m pip install dc-lang==0.1.3
 ```
 
 ```python
@@ -34,7 +34,7 @@ compile кэширует 128 исходников. clear_cache() очищает 
 
 ## Discord
 
-Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.1.2'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
+Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.1.3'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
 
 | Adapter | Extra | SDK | Передача |
 |---|---|---|---|
@@ -62,7 +62,7 @@ async def greet(interaction):
 
 ## Сборка
 
-Клонируйте dc-lang-rust v0.1.2 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
+Клонируйте dc-lang-rust v0.1.3 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
 
 ```sh
 python -m pip install maturin pytest

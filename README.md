@@ -14,8 +14,8 @@ Compile UTF-8 templates with the Rust core. CPython 3.10+ with the GIL. No Disco
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
 
 ```sh
-python -m pip install ./dc_lang-0.1.2-*.whl
-python -m pip install dc-lang==0.1.2
+python -m pip install ./dc_lang-0.1.3-*.whl
+python -m pip install dc-lang==0.1.3
 ```
 
 ```python
@@ -34,7 +34,7 @@ compile caches 128 sources. clear_cache() releases cache references. TemplateFil
 
 ## Discord
 
-Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.1.2'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
+Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.1.3'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
 
 | Adapter | Extra | SDK | Transport |
 |---|---|---|---|
@@ -62,7 +62,7 @@ All rows support send(channel, payload), reply(message, payload), respond(intera
 
 ## Build
 
-Clone dc-lang-rust v0.1.2 next to this checkout. The sdist already bundles the core. Both source builds need Rust 2024 with let chains.
+Clone dc-lang-rust v0.1.3 next to this checkout. The sdist already bundles the core. Both source builds need Rust 2024 with let chains.
 
 ```sh
 python -m pip install maturin pytest
