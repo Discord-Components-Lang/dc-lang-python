@@ -1,41 +1,44 @@
 def renderer(mode):
-    if mode == "disnake":
+    library, _, cache = mode.partition(":")
+    if library == "disnake":
         import disnake as sdk
         from disnake.webhook.async_ import handle_message_parameters as pack
-
-        def serialize(items):
-            return pack(previous_allowed_mentions=None, components=items).payload
     else:
         import discord as sdk
         from discord.webhook.async_ import handle_message_parameters as pack
 
-        if mode == "discord.py":
+    if cache:
+        import dc_lang as dc
+        from dc_lang.discord import Adapter
 
-            def serialize(items):
-                view = sdk.ui.LayoutView()
-                for item in items:
-                    view.add_item(item)
-                return pack(previous_allowed_mentions=None, view=view).payload
-        elif mode == "py-cord":
+        adapter = Adapter(library)
+        compile_source = {"hot": dc.compile, "cold": dc.Program}[cache]
 
-            def serialize(items):
-                return pack(
-                    previous_allowed_mentions=None, view=sdk.ui.DesignerView(*items)
-                ).payload
-        else:
-            import dc_lang as dc
-            from dc_lang.discord import Adapter
+        def render(level, source, data):
+            payload = compile_source(source).render("Card", data)
+            return pack(
+                previous_allowed_mentions=None, **adapter._message(payload)
+            ).payload
 
-            adapter = Adapter("py-cord")
-            compile_source = dc.compile if mode == "hot" else dc.Program
+        return render
 
-            def render(level, source, data):
-                payload = compile_source(source).render("Card", data)
-                return pack(
-                    previous_allowed_mentions=None, **adapter._message(payload)
-                ).payload
+    if library == "disnake":
 
-            return render
+        def serialize(items):
+            return pack(previous_allowed_mentions=None, components=items).payload
+    elif library == "discord.py":
+
+        def serialize(items):
+            view = sdk.ui.LayoutView()
+            for item in items:
+                view.add_item(item)
+            return pack(previous_allowed_mentions=None, view=view).payload
+    else:
+
+        def serialize(items):
+            return pack(
+                previous_allowed_mentions=None, view=sdk.ui.DesignerView(*items)
+            ).payload
 
     ui = sdk.ui
 

@@ -11,7 +11,8 @@ from render import renderer
 SEED = 3106
 WARM = 160
 N = 1600
-MODES = ["py-cord", "disnake", "discord.py", "cold", "hot"]
+SDKS = ["py-cord", "disnake", "discord.py"]
+MODES = [sdk + suffix for sdk in SDKS for suffix in ("", ":cold", ":hot")]
 LOADS = ["L1", "L2", "L3", "L4", "Mix"]
 
 
@@ -48,7 +49,7 @@ def normalize(value):
 
 def check(mode):
     render = renderer(mode)
-    if mode in ("hot", "cold"):
+    if ":" in mode:
         import dc_lang as dc
 
         dc.clear_cache()
@@ -60,9 +61,11 @@ def check(mode):
             actual = normalize(render(*args))
             if actual != reference:
                 raise ValueError((mode, args, actual, reference))
-    if mode in ("hot", "cold"):
+    if ":" in mode:
         info = dc.compile.cache_info()
-        assert (info.hits, info.misses) == ((28, 4) if mode == "hot" else (0, 0))
+        assert (info.hits, info.misses) == (
+            (28, 4) if mode.endswith(":hot") else (0, 0)
+        )
     print(mode, "OK")
 
 
@@ -81,7 +84,7 @@ def measure(mode, load, kind):
     warm = batch * (WARM // len(batch))
     jobs = batch * (N // len(batch))
     result = {}
-    if mode in ("hot", "cold"):
+    if ":" in mode:
         import dc_lang as dc
 
         dc.clear_cache()
@@ -105,10 +108,12 @@ def measure(mode, load, kind):
     for args in warm:
         render(*args)
     gc.collect()
-    if mode in ("hot", "cold"):
+    if ":" in mode:
         before = count
         info = dc.compile.cache_info()
-        assert before == (1 + WARM if mode == "cold" else len({a[0] for a in batch}))
+        assert before == (
+            1 + WARM if mode.endswith(":cold") else len({a[0] for a in batch})
+        )
     if kind == "memory":
         result["warm"] = memory()
         for args in jobs:
@@ -121,23 +126,23 @@ def measure(mode, load, kind):
             render(*args)
             samples.append(clock() - start)
         result.update(ns=samples, first=first)
-    if mode in ("hot", "cold"):
+    if ":" in mode:
         end = dc.compile.cache_info()
         result.update(
             compiles=count - before, hits=end.hits - info.hits, entries=end.currsize
         )
         assert (count - before, end.hits - info.hits, end.misses - info.misses) == (
-            (N, 0, 0) if mode == "cold" else (0, N, 0)
+            (N, 0, 0) if mode.endswith(":cold") else (0, N, 0)
         )
     print(json.dumps(result))
 
 
 async def main(mode, *args):
     if not args:
-        check(mode)
-        if mode == "py-cord":
-            check("cold")
-            check("hot")
+        assert mode in SDKS
+        for variant in MODES:
+            if variant.partition(":")[0] == mode:
+                check(variant)
     else:
         measure(mode, *args)
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from worker import LOADS, MODES, SEED, WARM, N
+from worker import LOADS, MODES, SDKS, SEED, WARM, N
 
 root = Path(sys.argv[1]).absolute()
 os.chdir(Path(__file__).parent)
@@ -14,11 +14,11 @@ os.environ["PYTHONHASHSEED"] = "0"
 
 
 def python(mode):
-    return root / (mode if mode in MODES[:3] else "py-cord") / "bin/python"
+    return root / mode.partition(":")[0] / "bin/python"
 
 
 versions = {}
-for mode in MODES[:3]:
+for mode in SDKS:
     subprocess.run([python(mode), "worker.py", mode], check=True)
     versions[mode] = json.loads(
         subprocess.check_output(
@@ -49,7 +49,8 @@ with open("raw.jsonl", "w") as out:
     print(json.dumps(meta), file=out)
     for rep, kind, load in itertools.product(range(5), ["time", "memory"], LOADS):
         print(rep, kind, load, flush=True)
-        for mode in MODES[rep:] + MODES[:rep]:
+        shift = 2 * rep
+        for mode in MODES[shift:] + MODES[:shift]:
             data = subprocess.check_output(
                 [python(mode), "worker.py", mode, load, kind]
             )
