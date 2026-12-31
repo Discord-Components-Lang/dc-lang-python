@@ -14,8 +14,8 @@
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
 
 ```sh
-python -m pip install ./dc_lang-0.1.3-*.whl
-python -m pip install dc-lang==0.1.3
+python -m pip install ./dc_lang-0.2.0-*.whl
+python -m pip install dc-lang==0.2.0
 ```
 
 ```python
@@ -34,7 +34,7 @@ compile кэширует 128 исходников. clear_cache() очищает 
 
 ## Discord
 
-Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.1.3'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
+Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.2.0'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
 
 | Adapter | Extra | SDK | Передача |
 |---|---|---|---|
@@ -62,7 +62,7 @@ async def greet(interaction):
 
 ## Сборка
 
-Клонируйте dc-lang-rust v0.1.3 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
+Клонируйте dc-lang-rust v0.2.0 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
 
 ```sh
 python -m pip install maturin pytest
@@ -74,3 +74,18 @@ python -m pytest tests
 ## Импорт JSON
 
 `dc_lang.import_json(raw)` и `dc_lang.import_file("payload.json")` локально возвращают текст .dc. Для рендера используйте `dc_lang.compile(source).render("Imported")`. Поддерживаются сообщения Components V2 и формы в UTF-8 до 1 МиБ. Числовые ID компонентов назначаются заново. При ошибке JSON, неподдерживаемом поле или потере данных возникает ValueError.
+
+
+## Повторное использование элементов
+
+```dc
+component Greeting(user_name: String) {
+    text("Hello, $user_name!")
+}
+message Welcome(first: String, second: String) {
+    Greeting(user_name=first)
+    Greeting(user_name=second)
+}
+```
+
+Передайте `{"first":"Ada","second":"Lin"}` в `Welcome`. Два вызова создают два текста. Компоненты могут вызывать друг друга в пределах файла без рекурсии. Передавайте данные через параметры. В превью и при отправке выбирайте сообщение или форму. Внутри формы вызовы запрещены.

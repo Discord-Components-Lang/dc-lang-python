@@ -74,3 +74,28 @@ def test_editor_button():
     raw["actions"]["99"]["actions"].append({"type": 1})
     with pytest.raises(ValueError, match=r"actions\.99\.actions"):
         dc.import_json(json.dumps(raw))
+
+
+def test_component_scope_and_context():
+    source = """
+    component Line(who: String, show=true) { if show { text(who) } }
+    component Rows(names: List<String>) { for entry in names { Line(who=entry) } }
+    message Welcome(first: String, second: String) {
+        Rows([first, second])
+        Line(first, show=false)
+    }
+    """
+    program = dc.compile(source)
+    manual = dc.compile('message Manual { text("Ada") text("Lin") }')
+    assert program.render("Welcome", "Ada", "Lin") == manual.render("Manual")
+    with pytest.raises(dc.RenderError):
+        program.render("Line", "Ada")
+    for invalid in [
+        "component A { B() } component B { A() }",
+        'component A { text("x") } message M { action_row { A() } }',
+        'component A { text("x") } modal M { A() }',
+        'component A { text(x) } message M(x:String) { A() }',
+        'component A(x:String) { text(x) } message M { A(1) }',
+    ]:
+        with pytest.raises(dc.CompileError):
+            dc.compile(invalid)

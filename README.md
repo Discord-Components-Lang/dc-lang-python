@@ -14,8 +14,8 @@ Compile UTF-8 templates with the Rust core. CPython 3.10+ with the GIL. No Disco
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
 
 ```sh
-python -m pip install ./dc_lang-0.1.3-*.whl
-python -m pip install dc-lang==0.1.3
+python -m pip install ./dc_lang-0.2.0-*.whl
+python -m pip install dc-lang==0.2.0
 ```
 
 ```python
@@ -34,7 +34,7 @@ compile caches 128 sources. clear_cache() releases cache references. TemplateFil
 
 ## Discord
 
-Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.1.3'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
+Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.2.0'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
 
 | Adapter | Extra | SDK | Transport |
 |---|---|---|---|
@@ -62,7 +62,7 @@ All rows support send(channel, payload), reply(message, payload), respond(intera
 
 ## Build
 
-Clone dc-lang-rust v0.1.3 next to this checkout. The sdist already bundles the core. Both source builds need Rust 2024 with let chains.
+Clone dc-lang-rust v0.2.0 next to this checkout. The sdist already bundles the core. Both source builds need Rust 2024 with let chains.
 
 ```sh
 python -m pip install maturin pytest
@@ -81,3 +81,18 @@ payload = dc.compile(source).render("Imported")
 ```
 
 Local only. Messages and modals become literal templates. Generated component IDs are renumbered. Unsupported fields, invalid JSON and lossy conversions raise ValueError. [Limits and normalization](https://github.com/Discord-Components-Lang/dc-lang-rust#import-discord-json-locally) apply.
+
+
+## Reusable message elements
+
+```dc
+component Greeting(user_name: String) {
+    text("Hello, $user_name!")
+}
+message Welcome(first: String, second: String) {
+    Greeting(user_name=first)
+    Greeting(user_name=second)
+}
+```
+
+Pass `{"first":"Ada","second":"Lin"}` to `Welcome` to produce two text elements. Components can call other components in the same file without recursion. Pass caller data explicitly. Only messages and modals appear as preview and render targets. Calls inside modals are invalid.
