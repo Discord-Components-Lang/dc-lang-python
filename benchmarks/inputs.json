@@ -1,0 +1,234 @@
+[
+  [
+    {
+      "name": "Ира"
+    },
+    {
+      "name": "Ира"
+    },
+    {
+      "name": "Ира",
+      "icon": "https://cdn.discordapp.com/embed/avatars/0.png"
+    },
+    {
+      "teams": [
+        {
+          "name": "Ира 0",
+          "is_vip": true,
+          "players": [
+            "Ира-0-0",
+            "Ира-0-1",
+            "Ира-0-2",
+            "Ира-0-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/0.png",
+            "https://cdn.discordapp.com/embed/avatars/1.png"
+          ]
+        },
+        {
+          "name": "Ира 1",
+          "is_vip": false,
+          "players": [
+            "Ира-1-0",
+            "Ира-1-1",
+            "Ира-1-2",
+            "Ира-1-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/1.png",
+            "https://cdn.discordapp.com/embed/avatars/2.png"
+          ]
+        },
+        {
+          "name": "Ира 2",
+          "is_vip": true,
+          "players": [
+            "Ира-2-0",
+            "Ира-2-1",
+            "Ира-2-2",
+            "Ира-2-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/2.png",
+            "https://cdn.discordapp.com/embed/avatars/3.png"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "name": "O'Neil"
+    },
+    {
+      "name": "O'Neil"
+    },
+    {
+      "name": "O'Neil",
+      "icon": "https://cdn.discordapp.com/embed/avatars/1.png"
+    },
+    {
+      "teams": [
+        {
+          "name": "O'Neil 0",
+          "is_vip": false,
+          "players": [
+            "O'Neil-0-0",
+            "O'Neil-0-1",
+            "O'Neil-0-2",
+            "O'Neil-0-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/0.png",
+            "https://cdn.discordapp.com/embed/avatars/1.png"
+          ]
+        },
+        {
+          "name": "O'Neil 1",
+          "is_vip": true,
+          "players": [
+            "O'Neil-1-0",
+            "O'Neil-1-1",
+            "O'Neil-1-2",
+            "O'Neil-1-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/1.png",
+            "https://cdn.discordapp.com/embed/avatars/2.png"
+          ]
+        },
+        {
+          "name": "O'Neil 2",
+          "is_vip": false,
+          "players": [
+            "O'Neil-2-0",
+            "O'Neil-2-1",
+            "O'Neil-2-2",
+            "O'Neil-2-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/2.png",
+            "https://cdn.discordapp.com/embed/avatars/3.png"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "name": "森"
+    },
+    {
+      "name": "森"
+    },
+    {
+      "name": "森",
+      "icon": "https://cdn.discordapp.com/embed/avatars/2.png"
+    },
+    {
+      "teams": [
+        {
+          "name": "森 0",
+          "is_vip": true,
+          "players": [
+            "森-0-0",
+            "森-0-1",
+            "森-0-2",
+            "森-0-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/0.png",
+            "https://cdn.discordapp.com/embed/avatars/1.png"
+          ]
+        },
+        {
+          "name": "森 1",
+          "is_vip": false,
+          "players": [
+            "森-1-0",
+            "森-1-1",
+            "森-1-2",
+            "森-1-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/1.png",
+            "https://cdn.discordapp.com/embed/avatars/2.png"
+          ]
+        },
+        {
+          "name": "森 2",
+          "is_vip": true,
+          "players": [
+            "森-2-0",
+            "森-2-1",
+            "森-2-2",
+            "森-2-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/2.png",
+            "https://cdn.discordapp.com/embed/avatars/3.png"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "name": "A \"B\""
+    },
+    {
+      "name": "A \"B\""
+    },
+    {
+      "name": "A \"B\"",
+      "icon": "https://cdn.discordapp.com/embed/avatars/3.png"
+    },
+    {
+      "teams": [
+        {
+          "name": "A \"B\" 0",
+          "is_vip": false,
+          "players": [
+            "A \"B\"-0-0",
+            "A \"B\"-0-1",
+            "A \"B\"-0-2",
+            "A \"B\"-0-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/0.png",
+            "https://cdn.discordapp.com/embed/avatars/1.png"
+          ]
+        },
+        {
+          "name": "A \"B\" 1",
+          "is_vip": true,
+          "players": [
+            "A \"B\"-1-0",
+            "A \"B\"-1-1",
+            "A \"B\"-1-2",
+            "A \"B\"-1-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/1.png",
+            "https://cdn.discordapp.com/embed/avatars/2.png"
+          ]
+        },
+        {
+          "name": "A \"B\" 2",
+          "is_vip": false,
+          "players": [
+            "A \"B\"-2-0",
+            "A \"B\"-2-1",
+            "A \"B\"-2-2",
+            "A \"B\"-2-3"
+          ],
+          "images": [
+            "https://cdn.discordapp.com/embed/avatars/2.png",
+            "https://cdn.discordapp.com/embed/avatars/3.png"
+          ]
+        }
+      ]
+    }
+  ]
+]

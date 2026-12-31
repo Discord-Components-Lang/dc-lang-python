@@ -9,6 +9,8 @@
 
 # DC Lang · Python
 
+[Render benchmarks](benchmarks/)
+
 Compile UTF-8 templates with the Rust core. CPython 3.10+ with the GIL. No Discord SDK required for rendering. Install a release wheel or, once available on PyPI, use the second command.
 
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)

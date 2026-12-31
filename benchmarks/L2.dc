@@ -1,0 +1,7 @@
+message Card(name: String) {
+    text("Привет, $name!")
+    action_row {
+        primary("Играть", "play")
+        secondary("Правила", "rules")
+    }
+}

@@ -1,0 +1,21 @@
+struct Team {
+    name: String
+    is_vip: Bool
+    players: List<String>
+    images: List<String>
+}
+
+component Summary(team: Team) {
+    container {
+        text("## ${team.name}")
+        if team.is_vip { text("💎 Premium") }
+        for player in team.players { text("• $player") }
+        media_gallery {
+            for photo in team.images { media(photo) }
+        }
+    }
+}
+
+message Card(teams: List<Team>) {
+    for team in teams { Summary(team) }
+}

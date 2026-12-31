@@ -1,0 +1,14 @@
+message Card(name: String, icon: String) {
+    container {
+        section {
+            text("Маршрут для $name")
+            thumbnail(icon)
+        }
+        action_row {
+            string_select("route") {
+                option("Лес", "forest")
+                option("Горы", "hills")
+            }
+        }
+    }
+}

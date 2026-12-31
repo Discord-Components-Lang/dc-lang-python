@@ -9,6 +9,8 @@
 
 # DC Lang · Python
 
+[Бенчмарк рендера](benchmarks/)
+
 Компиляция UTF-8 шаблонов через Rust-ядро. Нужен CPython 3.10+ с GIL. Для рендера Discord SDK не требуется. Установите wheel из релиза или после публикации на PyPI используйте вторую команду.
 
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
