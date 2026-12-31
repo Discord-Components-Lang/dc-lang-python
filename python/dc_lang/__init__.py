@@ -7,7 +7,7 @@ from threading import Lock
 
 from ._native import Compiled, import_json, import_file
 
-__all__ = ["CompileError", "RenderError", "Program", "TemplateFile", "compile",
+__all__ = ["CompileError", "RenderError", "Program", "TemplateFile", "compile", "compile_project",
            "render", "render_async", "clear_cache", "import_json", "import_file"]
 
 
@@ -59,21 +59,37 @@ async def render_async(source, template, /, *args, **kwargs):
     return await asyncio.to_thread(render, source, template, *args, **kwargs)
 
 
+def compile_project(entry: str, files: dict[str, str]) -> Program:
+    """Compile a closed virtual project with slash-separated relative paths."""
+    result = Program.__new__(Program)
+    try:
+        result._ast = Compiled.project(entry, files)
+    except ValueError as exc:
+        raise CompileError(json.loads(str(exc))) from None
+    return result
+
+
 class TemplateFile:
     """Check UTF-8 content on use. A failed reload leaves last_good intact."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, root=None):
         self.path = Path(path)
         self.last_good = None
-        self._source = None
+        self.root = Path(root) if root is not None else self.path.parent
+        self._entry = self.path.absolute().relative_to(self.root.absolute()).as_posix()
         self._lock = Lock()
 
     def reload(self) -> Program:
         with self._lock:
-            source = self.path.read_text(encoding="utf-8")
-            if source != self._source:
-                self.last_good = compile(source)
-                self._source = source
+            previous = self.last_good._ast if self.last_good else None
+            try:
+                ast = Compiled.load(self.root, self._entry, previous)
+            except ValueError as exc:
+                raise CompileError(json.loads(str(exc))) from None
+            if ast is not None:
+                program = Program.__new__(Program)
+                program._ast = ast
+                self.last_good = program
             return self.last_good
 
     def render(self, template, /, *args, **kwargs):

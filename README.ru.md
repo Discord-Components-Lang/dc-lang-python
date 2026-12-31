@@ -14,8 +14,8 @@
 [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
 
 ```sh
-python -m pip install ./dc_lang-0.2.0-*.whl
-python -m pip install dc-lang==0.2.0
+python -m pip install ./dc_lang-0.3.0-*.whl
+python -m pip install dc-lang==0.3.0
 ```
 
 ```python
@@ -34,7 +34,7 @@ compile кэширует 128 исходников. clear_cache() очищает 
 
 ## Discord
 
-Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.2.0'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
+Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.3.0'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
 
 | Adapter | Extra | SDK | Передача |
 |---|---|---|---|
@@ -62,7 +62,7 @@ async def greet(interaction):
 
 ## Сборка
 
-Клонируйте dc-lang-rust v0.2.0 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
+Клонируйте dc-lang-rust v0.3.0 рядом с этим репозиторием. В sdist ядро уже включено. Для сборки из исходников необходим Rust 2024 с поддержкой let chains.
 
 ```sh
 python -m pip install maturin pytest
@@ -88,4 +88,29 @@ message Welcome(first: String, second: String) {
 }
 ```
 
-Передайте `{"first":"Ada","second":"Lin"}` в `Welcome`. Два вызова создают два текста. Компоненты могут вызывать друг друга в пределах файла без рекурсии. Передавайте данные через параметры. В превью и при отправке выбирайте сообщение или форму. Внутри формы вызовы запрещены.
+Передайте `{"first":"Ada","second":"Lin"}` в `Welcome`. Два вызова создают два текста. Компоненты могут вызывать друг друга без рекурсии. Передавайте данные через параметры. В превью и при отправке выбирайте сообщение или форму. Внутри формы вызовы запрещены.
+
+## Модули
+
+Создайте два файла в одном проекте. Сначала сохраните `shared.dc`.
+
+```dc
+const BRAND = "DC"
+struct Player { name: String }
+component Greeting(player: Player) { text("$BRAND ${player.name}") }
+```
+
+`main.dc`
+
+```dc
+import { BRAND, Player, Greeting } from "./shared.dc"
+message Main(player: Player) { text(BRAND) Greeting(player) }
+```
+
+```python
+import dc_lang as dc
+file = dc.TemplateFile("main.dc")
+print(file.render("Main", player={"name": "Ada"}))
+```
+
+По умолчанию корень — каталог входного файла. Задайте `root=` для общего родительского каталога. Каждый вызов проверяет содержимое всех зависимостей. При ошибке reload() выбрасывает CompileError, последняя рабочая программа доступна в last_good. Для виртуальных файлов используйте `dc.compile_project("main.dc", files)`, где files — словарь относительных путей и исходников.

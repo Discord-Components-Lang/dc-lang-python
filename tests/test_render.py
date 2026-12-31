@@ -99,3 +99,22 @@ def test_component_scope_and_context():
     ]:
         with pytest.raises(dc.CompileError):
             dc.compile(invalid)
+
+
+def test_modules(tmp_path):
+    files = {"main.dc": 'import { Line } from "lib.dc" message M { Line() }',
+             "lib.dc": 'import { LABEL } from "data.dc" component Line { text(LABEL) }',
+             "data.dc": 'const LABEL = "first"'}
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    f = dc.TemplateFile(tmp_path / "main.dc")
+    first = f.reload()
+    assert first is f.reload()
+    assert f.render("M") == dc.compile_project("main.dc", files).render("M")
+    path = tmp_path / "data.dc"
+    path.rename(tmp_path / "old.dc")
+    with pytest.raises(dc.CompileError, match=r"main.dc.*lib.dc.*data.dc"):
+        f.reload()
+    assert f.last_good is first
+    path.write_text('const LABEL = "second"')
+    assert f.render("M")["components"][0]["content"] == "second"
