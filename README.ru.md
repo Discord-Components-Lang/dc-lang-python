@@ -1,24 +1,31 @@
-[English](README.md) · **Русский**
-
-<p align="center">
+<div align="center">
+  <p><strong>Русский</strong> · <a href="README.md">English</a></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-    <img alt="DC Lang" width="360" src=".github/logo-light.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/logo-light.svg">
+    <img alt="DC Lang" src=".github/logo-light.svg" width="420">
   </picture>
-</p>
+  <p>Собирайте сообщения из шаблонов .dc в Python с помощью компилятора Rust.</p>
+</div>
 
-# DC Lang · Python
+<div align="center">
 
-[Бенчмарк рендера](benchmarks/)
+[![release-v0.3.0](https://img.shields.io/badge/release-v0.3.0-5865f2)](https://github.com/Discord-Components-Lang/dc-lang-python/releases/tag/v0.3.0) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-286a92)](LICENSE)
 
-Компиляция UTF-8 шаблонов через Rust-ядро. Нужен CPython 3.10+ с GIL. Для рендера Discord SDK не требуется. Установите wheel из релиза или после публикации на PyPI используйте вторую команду.
+<a href="#быстрый-старт">Быстрый старт</a> · <a href="#discord">Discord</a> · <a href="#сборка">Сборка</a> · <a href="#модули">Модули</a>
+</div>
 
-[GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
+---
+
+## Быстрый старт
+
+Используйте виртуальное окружение CPython 3.10+ с GIL. Скачайте один wheel для своей платформы из [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases/tag/v0.3.0). Выполните команду в каталоге загрузки. Для рендера Discord SDK не требуется.
 
 ```sh
 python -m pip install ./dc_lang-0.3.0-*.whl
-python -m pip install dc-lang==0.3.0
 ```
+
+[Бенчмарк рендера](benchmarks/README.ru.md)
 
 ```python
 import dc_lang as dc
@@ -36,15 +43,17 @@ compile кэширует 128 исходников. clear_cache() очищает 
 
 ## Discord
 
-Выберите одно дополнение, например `python -m pip install 'dc-lang[discordpy]==0.3.0'` из PyPI. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
+Рядом с wheel установите один SDK, например `python -m pip install discord.py==2.7.1`. Для discord.py и py-cord нужны разные виртуальные окружения из-за общего имени discord. У SDK могут быть более высокие требования к версии Python.
 
 | Adapter | Extra | SDK | Передача |
 |---|---|---|---|
 | [discord.py](https://discordpy.readthedocs.io/en/stable/interactions/api.html) | discordpy | 2.7.1 | LayoutView |
 | [py-cord](https://docs.pycord.dev/en/master/_modules/discord/ui/view.html) | pycord | 2.8.1 | DesignerView |
 | [disnake](https://docs.disnake.dev/en/stable/api/messages.html) | disnake | 2.12.2 | UIComponent |
-| [nextcord](https://docs.nextcord.dev/en/stable/whats_new.html) | nextcord | 3.2.0 | View + flags / components |
+| [nextcord](https://github.com/nextcord/nextcord/releases/tag/v3.2.0) | nextcord | 3.2.0 | View + flags / components |
 | [hikari](https://docs.hikari-py.dev/en/stable/reference/hikari/interactions/base_interactions/) | hikari | 2.7.0 | ComponentBuilder |
+
+Запустите пример из корня [dc-lang-examples](https://github.com/Discord-Components-Lang/dc-lang-examples).
 
 ```python
 from dc_lang import TemplateFile
@@ -60,7 +69,7 @@ async def greet(interaction):
 
 Для всех строк доступны send(channel, payload), reply(message, payload), respond(interaction, payload), followup(interaction, payload) и modal(interaction, payload). Только respond и followup принимают ephemeral=True. Открывайте модальное окно первым ответом вместо respond. Передавайте объекты SDK. Адаптеры сериализуют разметку. Обрабатывайте custom_id и отправку форм в обработчиках событий. Загрузка файлов и регистрация обработчиков не предусмотрены. Исключения SDK передаются вызывающему коду. Офлайн-тесты проверяют сигнатуры и сериализацию компонентов без отправки в Discord.
 
-[Examples](https://github.com/Discord-Components-Lang/dc-lang-examples) · [Apache 2.0](LICENSE)
+[Примеры](https://github.com/Discord-Components-Lang/dc-lang-examples) · [Apache 2.0](LICENSE)
 
 ## Сборка
 
@@ -74,6 +83,13 @@ python -m pytest tests
 ```
 
 ## Импорт JSON
+
+```python
+import dc_lang as dc
+source = dc.import_json('{"flags":32768,"components":[{"type":10,"content":"Hi"}]}')
+payload = dc.compile(source).render("Imported")
+# Или прочитайте UTF-8 через dc.import_file("payload.json")
+```
 
 `dc_lang.import_json(raw)` и `dc_lang.import_file("payload.json")` локально возвращают текст .dc. Для рендера используйте `dc_lang.compile(source).render("Imported")`. Поддерживаются сообщения Components V2 и формы в UTF-8 до 1 МиБ. Числовые ID компонентов назначаются заново. При ошибке JSON, неподдерживаемом поле или потере данных возникает ValueError.
 

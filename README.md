@@ -1,24 +1,31 @@
-**English** · [Русский](README.ru.md)
-
-<p align="center">
+<div align="center">
+  <p><a href="README.ru.md">Русский</a> · <strong>English</strong></p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-    <img alt="DC Lang" width="360" src=".github/logo-light.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/logo-light.svg">
+    <img alt="DC Lang" src=".github/logo-light.svg" width="420">
   </picture>
-</p>
+  <p>Render .dc templates in Python using the Rust compiler.</p>
+</div>
 
-# DC Lang · Python
+<div align="center">
 
-[Render benchmarks](benchmarks/)
+[![release-v0.3.0](https://img.shields.io/badge/release-v0.3.0-5865f2)](https://github.com/Discord-Components-Lang/dc-lang-python/releases/tag/v0.3.0) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-286a92)](LICENSE)
 
-Compile UTF-8 templates with the Rust core. CPython 3.10+ with the GIL. No Discord SDK required for rendering. Install a release wheel or, once available on PyPI, use the second command.
+<a href="#quick-start">Quick start</a> · <a href="#discord">Discord</a> · <a href="#build">Build</a> · <a href="#modules">Modules</a>
+</div>
 
-[GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases)
+---
+
+## Quick start
+
+Use CPython 3.10+ with the GIL in a virtual environment. Download one wheel for your platform from [GitHub Releases](https://github.com/Discord-Components-Lang/dc-lang-python/releases/tag/v0.3.0). Run in the download directory. Rendering works without a Discord SDK.
 
 ```sh
 python -m pip install ./dc_lang-0.3.0-*.whl
-python -m pip install dc-lang==0.3.0
 ```
+
+[Render benchmarks](benchmarks/README.md)
 
 ```python
 import dc_lang as dc
@@ -36,15 +43,17 @@ compile caches 128 sources. clear_cache() releases cache references. TemplateFil
 
 ## Discord
 
-Choose one extra, for example `python -m pip install 'dc-lang[discordpy]==0.3.0'` on PyPI. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
+Install one SDK alongside the wheel, e.g. `python -m pip install discord.py==2.7.1`. Use separate virtual environments for discord.py and py-cord because both import as discord. SDKs can require newer Python versions.
 
 | Adapter | Extra | SDK | Transport |
 |---|---|---|---|
 | [discord.py](https://discordpy.readthedocs.io/en/stable/interactions/api.html) | discordpy | 2.7.1 | LayoutView |
 | [py-cord](https://docs.pycord.dev/en/master/_modules/discord/ui/view.html) | pycord | 2.8.1 | DesignerView |
 | [disnake](https://docs.disnake.dev/en/stable/api/messages.html) | disnake | 2.12.2 | UIComponent |
-| [nextcord](https://docs.nextcord.dev/en/stable/whats_new.html) | nextcord | 3.2.0 | View + flags / components |
+| [nextcord](https://github.com/nextcord/nextcord/releases/tag/v3.2.0) | nextcord | 3.2.0 | View + flags / components |
 | [hikari](https://docs.hikari-py.dev/en/stable/reference/hikari/interactions/base_interactions/) | hikari | 2.7.0 | ComponentBuilder |
+
+Run this example from the root of [dc-lang-examples](https://github.com/Discord-Components-Lang/dc-lang-examples).
 
 ```python
 from dc_lang import TemplateFile
