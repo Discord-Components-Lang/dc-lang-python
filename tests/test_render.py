@@ -118,3 +118,20 @@ def test_modules(tmp_path):
     assert f.last_good is first
     path.write_text('const LABEL = "second"')
     assert f.render("M")["components"][0]["content"] == "second"
+
+
+def test_json_bytes(tmp_path):
+    import json
+
+    p = dc.compile(SOURCE)
+    for args in [("李",), (["💎", True],), ({"name": '"\\\n'},)]:
+        raw = p.render_json("Hi", *args)
+        assert isinstance(raw, bytes)
+        assert json.loads(raw) == p.render("Hi", *args)
+    with pytest.raises(dc.RenderError):
+        p.render_json("Hi")
+    with pytest.raises(TypeError):
+        p.render_json("Hi", "Ada", show=True)
+    file = tmp_path / "card.dc"
+    file.write_text(SOURCE, encoding="utf-8")
+    assert dc.TemplateFile(file).render_json("Hi", name="Ada") == p.render_json("Hi", "Ada")

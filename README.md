@@ -53,6 +53,47 @@ Install one SDK alongside the wheel, e.g. `python -m pip install discord.py==2.7
 | [nextcord](https://github.com/nextcord/nextcord/releases/tag/v3.2.0) | nextcord | 3.2.0 | View + flags / components |
 | [hikari](https://docs.hikari-py.dev/en/stable/reference/hikari/interactions/base_interactions/) | hikari | 2.7.0 | ComponentBuilder |
 
+### Sending with template=
+
+Save the template as `templates/Ping.dc`. The bot example uses py-cord.
+
+```dc
+message Ping(name: String) {
+    container { text("pong, $name!") }
+}
+```
+
+```python
+import os
+import discord
+from dc_lang import Adapter
+
+bot = discord.Bot()
+dc = Adapter("py-cord", bot, root="templates")
+
+@bot.slash_command(name="ping")
+async def ping(ctx: discord.ApplicationContext):
+    await ctx.respond(template="Ping/Ping", name=ctx.author.name)
+
+bot.run(os.environ["DISCORD_TOKEN"])
+```
+
+| SDK | Adapter | Slash command |
+|---|---|---|
+| py-cord | `Adapter("py-cord", bot)` | `await ctx.respond(template="Ping/Ping", name=ctx.author.name)` |
+| disnake | `Adapter("disnake", bot)` | `await inter.send(template="Ping/Ping", name=inter.author.name)` |
+| discord.py | `Adapter("discord.py", bot)` | `await interaction.response.send_message(template="Ping/Ping", name=interaction.user.name)` |
+
+The path `admin/Ping/Ping` selects Ping in `templates/admin/Ping.dc`. The default root is `templates`. File and import checks run in a worker thread with automatic reload and a 128-file cache. Pass named template arguments or a single `data={...}` mapping. Use data for fields called template, ephemeral or data. Other keywords go to the template.
+
+All three SDKs support template on `channel.send`, `message.reply`, `interaction.response.send_message`, `interaction.followup.send` and `interaction.response.send_modal`. Interaction messages accept `ephemeral=True`. Open forms as the first response with e.g. `await interaction.response.send_modal(template="Form/Feedback")`. Handle custom_id through SDK events. In py-cord ctx.respond and disnake inter.send automatically switch to followups. discord.py also supports commands.Context.send.
+
+Passing a bot installs wrappers on SDK classes. Templates are scoped to the bot connection. Ordinary calls delegate to the SDK. Call `dc.uninstall()` to detach the bot and restore original methods after the last bot. SDK type hints do not include the new keyword.
+
+To skip wrappers, import JsonTransport from dc_lang and use `tx = JsonTransport("discord.py")` with `await tx.respond(interaction, program, "Ping", name="Ada")`. The same pattern works with send, reply, followup and modal. Rust produces JSON and the SDK sends it. This uses SDK internals, so rerun integration tests when upgrading. [Channel benchmarks](benchmarks/transport.md).
+
+### Adapter for rendered dictionaries
+
 Run this example from the root of [dc-lang-examples](https://github.com/Discord-Components-Lang/dc-lang-examples).
 
 ```python

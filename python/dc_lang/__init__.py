@@ -30,14 +30,29 @@ class Program:
         except ValueError as exc:
             raise CompileError(json.loads(str(exc))) from None
 
-    def render(self, template: str, /, *args, **kwargs) -> dict:
+    @staticmethod
+    def _encode(args, kwargs):
         if args and kwargs:
             raise TypeError("Use either positional or named arguments")
         if len(args) == 1 and isinstance(args[0], (dict, list, tuple)):
             data = args[0]
         else:
             data = args or kwargs
-        encoded = json.dumps(data, ensure_ascii=False, allow_nan=False)
+        return json.dumps(data, ensure_ascii=False, allow_nan=False)
+
+    def render_json(self, template: str, /, *args, **kwargs) -> bytes:
+        """Return UTF-8 JSON from Rust without building a Python component tree."""
+        return self._json(template, args, kwargs, None)
+
+    def _json(self, template, args, kwargs, fields, callback=None):
+        encoded = self._encode(args, kwargs)
+        try:
+            return self._ast.render_json(template, encoded, fields, callback)
+        except ValueError as exc:
+            raise RenderError(str(exc)) from None
+
+    def render(self, template: str, /, *args, **kwargs) -> dict:
+        encoded = self._encode(args, kwargs)
         try:
             return json.loads(self._ast.render(template, encoded))
         except ValueError as exc:
@@ -92,8 +107,16 @@ class TemplateFile:
                 self.last_good = program
             return self.last_good
 
+    def render_json(self, template, /, *args, **kwargs):
+        return self.reload().render_json(template, *args, **kwargs)
+
     def render(self, template, /, *args, **kwargs):
         return self.reload().render(template, *args, **kwargs)
 
     async def render_async(self, template, /, *args, **kwargs):
         return await asyncio.to_thread(self.render, template, *args, **kwargs)
+
+
+from .discord import Adapter, JsonTransport
+
+__all__ += ["Adapter", "JsonTransport"]

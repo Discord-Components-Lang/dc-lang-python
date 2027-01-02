@@ -82,3 +82,58 @@ async def check():
         serialized = webhook.handle_message_parameters(previous_allowed_mentions=None, **options).payload
         assert serialized["flags"] == 32832
         assert serialized["components"] == MESSAGE["components"]
+
+
+@pytest.mark.skipif(SDK not in ("discord.py", "py-cord", "disnake"), reason="Channel JSON SDK")
+def test_json_transport():
+    asyncio.run(check_json_transport())
+
+
+async def check_json_transport():
+    import json
+    from aiohttp import ClientRequest
+    from yarl import URL
+    from dc_lang.discord import JsonTransport
+
+    transport = JsonTransport(SDK)
+    sdk = Adapter(SDK).sdk
+    request = AsyncMock(return_value={"id": "42"})
+    state = SimpleNamespace(allowed_mentions=sdk.AllowedMentions.none(),
+                            http=SimpleNamespace(request=request),
+                            create_message=lambda channel, data: (channel, data))
+    channel = SimpleNamespace(id=123, _state=state)
+    reference = {"message_id": 456, "channel_id": 123}
+    message = SimpleNamespace(channel=channel, to_message_reference_dict=lambda: reference)
+    p = dc.compile('message M(name: String) { text("$name") }')
+    payload = p.render("M", "💎")
+    for reply in (False, True):
+        await transport.send_dict(channel, payload, reference=message if reply else None)
+        expected = request.await_args.kwargs["json"]
+        if reply:
+            result = await transport.reply(message, p, "M", "💎")
+            assert expected["message_reference"] == reference
+        else:
+            result = await transport.send(channel, p, "M", name="💎")
+            assert "message_reference" not in expected
+        assert result == (channel, {"id": "42"})
+        route, = request.await_args.args
+        assert route.method == "POST" and route.url.endswith("/channels/123/messages")
+        req = ClientRequest("POST", URL(route.url), **request.await_args.kwargs)
+        assert req.headers["Content-Type"] == "application/json"
+        actual = json.loads(req.body._value)
+        if SDK == "discord.py":
+            assert actual.pop("nonce").isdigit() and expected.pop("nonce").isdigit()
+            assert actual["enforce_nonce"]
+        assert actual == expected
+        assert actual["allowed_mentions"] == state.allowed_mentions.to_dict()
+        assert actual["components"] == payload["components"]
+    assert "allowed_mentions" not in payload
+    modal = dc.compile('modal F(title="Hi", custom_id="f") { label("Hi") { paragraph("x") } }')
+    with pytest.raises(dc.RenderError):
+        await transport.send(channel, modal, "F")
+    with pytest.raises(ValueError):
+        await transport.send_dict(channel, MODAL)
+    assert request.await_count == 4
+    request.side_effect = RuntimeError("SDK error")
+    with pytest.raises(RuntimeError, match="SDK error"):
+        await transport.send(channel, p, "M", "test")

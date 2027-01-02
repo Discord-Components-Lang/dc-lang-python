@@ -53,6 +53,47 @@ compile кэширует 128 исходников. clear_cache() очищает 
 | [nextcord](https://github.com/nextcord/nextcord/releases/tag/v3.2.0) | nextcord | 3.2.0 | View + flags / components |
 | [hikari](https://docs.hikari-py.dev/en/stable/reference/hikari/interactions/base_interactions/) | hikari | 2.7.0 | ComponentBuilder |
 
+### Отправка через template=
+
+Сохраните разметку в `templates/Ping.dc`. Пример бота использует py-cord.
+
+```dc
+message Ping(name: String) {
+    container { text("pong, $name!") }
+}
+```
+
+```python
+import os
+import discord
+from dc_lang import Adapter
+
+bot = discord.Bot()
+dc = Adapter("py-cord", bot, root="templates")
+
+@bot.slash_command(name="ping")
+async def ping(ctx: discord.ApplicationContext):
+    await ctx.respond(template="Ping/Ping", name=ctx.author.name)
+
+bot.run(os.environ["DISCORD_TOKEN"])
+```
+
+| SDK | Adapter | Slash command |
+|---|---|---|
+| py-cord | `Adapter("py-cord", bot)` | `await ctx.respond(template="Ping/Ping", name=ctx.author.name)` |
+| disnake | `Adapter("disnake", bot)` | `await inter.send(template="Ping/Ping", name=inter.author.name)` |
+| discord.py | `Adapter("discord.py", bot)` | `await interaction.response.send_message(template="Ping/Ping", name=interaction.user.name)` |
+
+Путь `admin/Ping/Ping` выбирает сообщение Ping из `templates/admin/Ping.dc`. Корень по умолчанию — `templates`. Адаптер проверяет файлы и импорты в рабочем потоке, кэширует до 128 файлов и подхватывает изменения. Передавайте именованные параметры или один `data={...}`. Используйте data для параметров с именами template, ephemeral или data. Остальные именованные аргументы передаются шаблону.
+
+Во всех трёх SDK доступны `channel.send`, `message.reply`, `interaction.response.send_message`, `interaction.followup.send` и `interaction.response.send_modal` с аргументом template. Для сообщений interaction можно задать `ephemeral=True`. Для формы используйте, например, `await interaction.response.send_modal(template="Form/Feedback")` первым ответом. Обрабатывайте custom_id через события SDK. В py-cord ctx.respond и disnake inter.send автоматически переходят на followup. В discord.py также поддерживается commands.Context.send.
+
+Передача бота в Adapter устанавливает обёртки методов классов SDK на время работы интеграции. Выбор шаблонов привязан к подключению конкретного бота. Обычные вызовы делегируются SDK. Вызов `dc.uninstall()` отключает интеграцию и после последнего бота восстанавливает методы. Статические подсказки SDK о новом аргументе не знают.
+
+Для работы без обёрток используйте `tx = JsonTransport("discord.py")` и `await tx.respond(interaction, program, "Ping", name="Ada")` с импортом JsonTransport из dc_lang. Аналогично доступны send, reply, followup и modal. Rust формирует JSON, а HTTP-клиент SDK выполняет запрос. Транспорт зависит от внутренних методов SDK. Перед обновлением версий проверяйте интеграционные тесты. [Замеры отправки в канал](benchmarks/transport.md).
+
+### Адаптер для готовых словарей
+
 Запустите пример из корня [dc-lang-examples](https://github.com/Discord-Components-Lang/dc-lang-examples).
 
 ```python
